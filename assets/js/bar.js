@@ -1,4 +1,5 @@
 (function() {
+	'use strict';
 
 	var bodyEl = document.body;
 	var $ = window.jQuery;
@@ -16,10 +17,14 @@
 		// Vars & State
 		var barEl = wrapperEl.querySelector('.mctb-bar');
 		var iconEl = wrapperEl.querySelector('.mctb-close');
+		var responseEl = wrapperEl.querySelector('.mctb-response');
 		var visible = false;
 		var originalBodyPadding = 0,
 			barHeight = 0,
-			bodyCSS = {};
+			bodyPadding = 0;
+
+		var isBottomBar = ( config.position === 'bottom' );
+		var hasjQuery = ( typeof($) === "function" );
 
 		// Functions
 
@@ -34,12 +39,13 @@
 			barEl.style.display = 'block';
 			barEl.style.position = 'relative';
 			barHeight = barEl.clientHeight;
-			wrapperEl.style.height = barHeight + "px";
 			barEl.style.display = 'none';
 			barEl.style.position = origBarPosition;
 
+
 			// save original bodyPadding
-			if( config.position === 'bottom' ) {
+			if( isBottomBar ) {
+				wrapperEl.style.height = barHeight + "px";
 				originalBodyPadding = ( parseInt( bodyEl.style.paddingBottom )  || 0 );
 			} else {
 				originalBodyPadding = ( parseInt( bodyEl.style.paddingTop )  || 0 );
@@ -51,9 +57,15 @@
 			// fade response 3 seconds after showing bar
 			window.setTimeout(fadeResponse, 3000);
 
+			// fix response height
+			if( responseEl ) {
+				responseEl.style.lineHeight = barHeight + "px";
+			}
+
 			// Configure icon
 			iconEl.innerHTML = config.icons.show;
 			iconEl.style.display = 'block';
+			iconEl.style.lineHeight = barHeight + "px";
 			addEvent(iconEl, 'click', toggle);
 
 			// Show the bar straight away?
@@ -78,23 +90,19 @@
 			}
 
 			// use animation if jQuery is loaded
-			if( manual && typeof($) === "function" ){
+			if( manual && hasjQuery ){
 				$(barEl).slideDown(300);
 
 				// animate body padding
-				if( config.position === 'bottom' ) {
-					$(bodyEl).animate({
-						'padding-bottom': bodyPadding
-					});
+				if( isBottomBar ) {
+					$(bodyEl).animate({'padding-bottom': bodyPadding});
 				} else {
-					$(bodyEl).animate({
-						'padding-top': bodyPadding
-					});
+					$(bodyEl).animate({'padding-top': bodyPadding});
 				}
 			} else {
 				// Add bar height to <body> padding
 				barEl.style.display = 'block';
-				if( config.position === 'bottom' ) {
+				if( isBottomBar ) {
 					bodyEl.style.paddingBottom = bodyPadding;
 				} else {
 					bodyEl.style.paddingTop = bodyPadding;
@@ -121,18 +129,18 @@
 				createCookie( "mctb_bar_hidden", 1, config.cookieLength );
 			}
 
-			if( manual && typeof($) === "function" ){
+			if( manual && hasjQuery ){
 				$(barEl).slideUp(300);
 
 				// animate body padding
-				if( config.position === 'bottom' ) {
+				if(isBottomBar ) {
 					$(bodyEl).animate({ 'padding-bottom': originalBodyPadding + "px" });
 				} else {
 					$(bodyEl).animate({ 'padding-top': originalBodyPadding +"px" });
 				}
 			} else {
 				barEl.style.display = 'none';
-				if( config.position === 'bottom' ) {
+				if( isBottomBar ) {
 					document.body.style.paddingBottom = originalBodyPadding + "px";
 				} else {
 					document.body.style.paddingTop = originalBodyPadding + "px";
@@ -149,7 +157,6 @@
 		 * Fade out the response message
 		 */
 		function fadeResponse() {
-			var responseEl = wrapperEl.querySelector('.mctb-response');
 			responseEl && fadeOut(responseEl);
 		}
 

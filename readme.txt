@@ -4,7 +4,7 @@ Donate link: https://mc4wp.com/#utm_source=wp-plugin-repo&utm_medium=mailchimp-t
 Tags: mailchimp,form,newsletter,mailchimp form,mailchimp sign-up,email,top bar,opt-in,sign-up,subscribe,conversion,call to action
 Requires at least: 3.8
 Tested up to: 4.2.2
-Stable tag: 1.1
+Stable tag: 1.1.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -79,6 +79,14 @@ add_filter( 'mctb_show_bar', function( $show ) {
 
 Have a look at the [Conditional Tags](https://codex.wordpress.org/Conditional_Tags) page for all accepted functions.
 
+= How to change the color of the toggle icon? =
+
+You can use the following CSS to change the appearance of the toggle icon.
+
+`
+#mailchimp-top-bar .mctb-close { color: red; }
+`
+
 = I think I found a bug. What now? =
 
 Please report it on [GitHub issues](https://github.com/ibericode/mailchimp-top-bar/issues) if it's not in the list of known issues.
@@ -94,6 +102,24 @@ Please open a topic on the [WordPress.org plugin support forums](https://wordpre
 2. The settings page of the MailChimp Top Bar plugin.
 
 == Changelog ==
+
+= 1.1.2 - June 18, 2015 =
+
+**Improvements**
+
+- Fixes height of response message
+- CSS improvements for compatibility with various popular themes
+
+= 1.1.1 - June 12, 2015 =
+
+**Fixes**
+
+- Fixes unclickable admin bar (or fixed navigation menu's).
+
+**Improvements**
+
+- Various improvements to bar CSS so it can be easily overridden.
+- Fix vertical alignment of toggle icon.
 
 = 1.1 - June 10, 2015 =
 
