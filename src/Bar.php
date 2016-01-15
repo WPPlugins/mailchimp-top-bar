@@ -144,7 +144,7 @@ class Bar {
 
 		// TODO: add `mc4wp_merge_vars` and `mc4wp_lists` filter here?
 
-		$result = $api->subscribe( $mailchimp_list_id, $email, $merge_vars, $email_type, $this->options->get( 'double_optin' ), false, true, $this->options->get( 'send_welcome' ) );
+		$result = $api->subscribe( $mailchimp_list_id, $email, $merge_vars, $email_type, $this->options->get( 'double_optin' ), $this->options->get( 'update_existing' ), true, $this->options->get( 'send_welcome' ) );
 
 		/*
 		 * @deprecated
@@ -290,23 +290,28 @@ class Bar {
 	 * Output the CSS settings for the bar
 	 */
 	public function output_css() {
-		echo '<style type="text/css">';
+		$bar_color = $this->options->get( 'color_bar' );
+		$button_color = $this->options->get('color_button');
+		$text_color = $this->options->get( 'color_text' );
+		$button_text_color = $this->options->get( 'color_button_text' );
 
-		if( '' !== $this->options->get( 'color_bar' ) ) {
-			echo "#mailchimp-top-bar .mctb-bar, .mctb-response { background: {$this->options->get( 'color_bar' )}; }";
+		echo '<style type="text/css">' . PHP_EOL;
+
+		if( ! empty( $bar_color) ) {
+			echo ".mctb-bar, .mctb-response, .mctb-close { background: {$bar_color} !important; }" . PHP_EOL;
 		}
 
-		if( '' !== $this->options->get( 'color_text' ) ) {
-			echo "#mailchimp-top-bar label { color: {$this->options->get( 'color_text' )}; }";
+		if( ! empty( $text_color ) ) {
+			echo ".mctb-bar, .mctb-close { color: {$text_color} !important; }" . PHP_EOL;
 		}
 
-		if( '' !== $this->options->get('color_button') ) {
-			echo "#mailchimp-top-bar .mctb-button { background: {$this->options->get( 'color_button' )}; border-color: {$this->options->get( 'color_button' )}; }";
-			echo "#mailchimp-top-bar .mctb-email:focus { border-color: {$this->options->get( 'color_button' )}; }";
+		if( ! empty( $button_color ) ) {
+			echo ".mctb-button { background: {$button_color} !important; border-color: {$button_color} !important; }" . PHP_EOL;
+			echo ".mctb-email:focus { outline-color: {$button_color} !important; }" . PHP_EOL;
 		}
 
-		if( '' !== $this->options->get( 'color_button_text' ) ) {
-			echo "#mailchimp-top-bar .mctb-button { color: {$this->options->get( 'color_button_text' )}; }";
+		if( ! empty( $button_text_color ) ) {
+			echo ".mctb-button { color: {$button_text_color} !important; }" . PHP_EOL;
 		}
 
 		echo '</style>';
@@ -320,11 +325,12 @@ class Bar {
 
 		$form_action = apply_filters( 'mctb_form_action', null );
 
-		?><div id="mailchimp-top-bar" class="<?php echo $this->get_css_class(); ?>">
+		?>
+		<div id="mailchimp-top-bar" class="<?php echo $this->get_css_class(); ?>">
 			<!-- MailChimp Top Bar v<?php echo Plugin::VERSION; ?> - https://wordpress.org/plugins/mailchimp-top-bar/ -->
 			<div class="mctb-bar" style="display: none">
 				<?php echo $this->get_response_message(); ?>
-				<form method="post" <?php if( is_string( $form_action ) ) { printf( 'action="%s"', $form_action ); } ?>>
+				<form method="post" <?php if( is_string( $form_action ) ) { printf( 'action="%s"', esc_attr( $form_action ) ); } ?>>
 					<?php do_action( 'mctb_before_label' ); ?>
 					<label class="mctb-label"><?php echo $this->options->get( 'text_bar' ); ?></label>
 					<?php do_action( 'mctb_before_email_field' ); ?>
@@ -336,7 +342,10 @@ class Bar {
 					<input type="hidden" name="_mctb_no_js" value="1" />
 					<input type="hidden" name="_mctb_timestamp" value="<?php echo time(); ?>" />
 				</form>
-			</div><span class="mctb-close"></span><!-- / MailChimp Top Bar --></div><?php
+			</div>
+			<!-- / MailChimp Top Bar -->
+		</div>
+		<?php
 	}
 
 	/**

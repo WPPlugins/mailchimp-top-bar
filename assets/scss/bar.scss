@@ -26,12 +26,12 @@ $mobile_max: 580px;
 	}
 
 	.mctb-close {
+		padding: ($base_size) ($base_size * 3);
 		font-size: $base_size * 4;
 	}
 }
 
 #mailchimp-top-bar {
-
 
 	// Reset Form elements, many themes apply basic styling
 	form,
@@ -120,12 +120,6 @@ $mobile_max: 580px;
 			max-width: 100% !important;
 		}
 
-		.mctb-close{
-			line-height: initial !important;
-			right: 6px;
-			top: 6px;
-		}
-
 		.mctb-email {
 			margin: 6px 0 !important;
 		}
@@ -143,6 +137,10 @@ $mobile_max: 580px;
 	text-align: center;
 }
 
+.mctb-bar {
+	width: 100%;
+}
+
 .mctb-sticky {
 	position: fixed;
 }
@@ -152,19 +150,8 @@ $mobile_max: 580px;
 	bottom: 0;
 	top: auto;
 
-	/* bar element should be position absolute when in bottom position */
 	.mctb-bar {
-		width: 100%;
-		position: absolute;
-		bottom: 0;
-	}
-
-	@media( max-width: $mobile_max ) {
-		.mctb-close {
-			top: auto !important;
-			bottom: 6px;
-			height: auto !important;
-		}
+		clear: both;
 	}
 }
 
@@ -184,18 +171,24 @@ $mobile_max: 580px;
 }
 
 .mctb-close{
-	position: absolute;
-	top: 0;
-	right: 12px;
-	color: #444444;
-	opacity: 0.6;
-	filter: alpha(opacity=60);
+	display: inline-block;
+	float: right;
+	margin-right: 12px;
 	cursor: pointer;
-	vertical-align: middle;
-	height: 100%;
+	z-index: 200;
+	clear: both;
 }
 
-.mctb-close:hover {
-	opacity: 1;
-	filter: alpha(opacity=100);
+.mctb-icon-inside-bar {
+
+	&.mctb-position-bottom .mctb-bar {
+		position: absolute;
+		bottom: 0;
+	}
+
+		.mctb-close {
+		float: none;
+		position: absolute;
+		top: 0; right: 0;
+	}
 }

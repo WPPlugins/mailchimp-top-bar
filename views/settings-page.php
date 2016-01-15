@@ -1,14 +1,17 @@
 <?php
+use MailChimp\TopBar\Options;
 use MailChimp\TopBar\Plugin;
 
 defined( 'ABSPATH' ) or exit;
 
 $tabs = array(
-	'settings' => __( "Bar Setting", "mailchimp-for-wp" ),
-	'appearance' => __( "Appearance", "mailchimp-for-wp" ),
-	'messages' => __( "Messages", "mailchimp-for-wp" ),
-	'advanced' => __( "Advanced", "mailchimp-for-wp" ),
-)
+	'settings'      => __( "Bar Setting", "mailchimp-for-wp" ),
+	'appearance'    => __( "Appearance", "mailchimp-for-wp" ),
+	'messages'      => __( "Messages", "mailchimp-for-wp" ),
+	'advanced'      => __( "Advanced", "mailchimp-for-wp" ),
+);
+
+/** @var Options $opts */
 ?>
 <div class="wrap" id="mc4wp-admin">
 
@@ -128,8 +131,7 @@ $tabs = array(
 				<div class="col col-2">
 					<table class="form-table">
 
-						<?php $config = array( 'element' => $this->name_attr( 'sticky' ), 'value' => 0 ); ?>
-						<tr valign="top" data-showif="<?php echo esc_attr( json_encode( $config ) ); ?>">
+						<tr valign="top">
 							<th scope="row">
 								<label>
 									<?php _e( 'Bar Position', 'mailchimp-top-bar' ); ?>
@@ -185,7 +187,8 @@ $tabs = array(
 				<div class="col col-2">
 					<table class="form-table">
 
-						<tr valign="top" class="sticky-bar-options" style="<?php if( $opts->get('position') === 'bottom' ) { echo 'display: none;'; } ?>">
+						<?php $config = array( 'element' =>  $this->name_attr( 'position' ), 'value' => 'top' ); ?>
+						<tr valign="top" class="sticky-bar-options" data-showif="<?php echo esc_attr( json_encode( $config ) ); ?>">
 							<th scope="row">
 								<label>
 									<?php _e( 'Sticky Bar?', 'mailchimp-top-bar' ); ?>
@@ -289,6 +292,9 @@ $tabs = array(
 						<label>
 							<input type="radio" name="<?php echo $this->name_attr( 'double_optin' ); ?>" value="0" <?php checked( $opts->get( 'double_optin' ), 0 ); ?> /> <?php _e( 'No' ); ?>
 						</label>
+						<p class="help">
+							<?php _e( 'Select "yes" if you want people to confirm their email address before being subscribed (recommended)', 'mailchimp-for-wp' ); ?>
+						</p>
 					</td>
 				</tr>
 
@@ -306,6 +312,29 @@ $tabs = array(
 						<label>
 							<input type="radio" name="<?php echo $this->name_attr( 'send_welcome' ); ?>" value="0" <?php checked( $opts->get( 'send_welcome' ), 0 ); ?> /> <?php _e( 'No' ); ?>
 						</label>
+						<p class="help">
+							<?php _e( 'Select "yes" if you want to send your lists Welcome Email if a subscribe succeeds (only when double opt-in is disabled).', 'mailchimp-for-wp' ); ?>
+						</p>
+					</td>
+				</tr>
+
+				<tr valign="top">
+					<th scope="row">
+						<label>
+							<?php _e( 'Update existing subscribers?', 'mailchimp-for-wp' ); ?>
+						</label>
+					</th>
+					<td>
+						<label>
+							<input type="radio" name="<?php echo $this->name_attr( 'update_existing' ); ?>" value="1" <?php checked( $opts->get( 'update_existing' ), 1 ); ?> /> <?php _e( 'Yes' ); ?>
+						</label>
+						<label>
+							<input type="radio" name="<?php echo $this->name_attr( 'update_existing' ); ?>" value="0" <?php checked( $opts->get( 'update_existing' ), 0 ); ?> /> <?php _e( 'No' ); ?>
+						</label>
+						<p class="help">
+							<?php _e( 'Select "yes" if you want to update existing subscribers with the data that is sent.', 'mailchimp-for-wp' ); ?>
+							<?php printf( __( 'This is really only useful if you have <a href="%s">added additional fields (besides just email)</a>.', 'mailchimp-top-bar' ), 'https://mc4wp.com/kb/add-name-field-to-mailchimp-top-bar/' ); ?>
+						</p>
 					</td>
 				</tr>
 			</table>
