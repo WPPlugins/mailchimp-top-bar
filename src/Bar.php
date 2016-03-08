@@ -2,6 +2,9 @@
 
 namespace MailChimp\TopBar;
 
+use Exception;
+use MC4WP_Debug_Log;
+
 class Bar {
 
 	/**
@@ -23,11 +26,6 @@ class Bar {
 	 * @var bool
 	 */
 	private $submitted = false;
-
-	/**
-	 * @var Tracker
-	 */
-	protected $tracker;
 
 	/**
 	 * Constructor
@@ -58,8 +56,6 @@ class Bar {
 	 * @return bool
 	 */
 	public function init() {
-
-		$this->tracker = new Tracker( 365 * DAY_IN_SECONDS );
 
 		if( ! $this->should_show_bar() ) {
 			return false;
@@ -117,8 +113,32 @@ class Bar {
 	private function process() {
 
 		$this->submitted = true;
+		$log = $this->get_log();
 
 		if( ! $this->validate() ) {
+
+			if( $log ) {
+				$log->info( sprintf( 'Top Bar > Submitted with errors: %s', $this->error_type ) );
+			}
+
+			return false;
+		}
+
+		/**
+		 * Filters the list to which Top Bar subscribed
+		 *
+		 * @param string $list_id
+		 */
+		$mailchimp_list_id = apply_filters( 'mctb_mailchimp_list', $this->options->get( 'list' ) );
+
+		// check if a MailChimp list was given
+		if( empty( $mailchimp_list_id ) ) {
+			$this->error_type = 'error';
+
+			if( $log ) {
+				$log->warning( 'Top Bar > No MailChimp lists were selected' );
+			}
+
 			return false;
 		}
 
@@ -135,15 +155,7 @@ class Bar {
 		$merge_vars = apply_filters( 'mctb_merge_vars', array() );
 		$email_type = apply_filters( 'mctb_email_type', 'html' );
 
-		/**
-		 * Filters the list to which Top Bar subscribed
-		 *
-		 * @param string $list_id
-		 */
-		$mailchimp_list_id = apply_filters( 'mctb_mailchimp_list', $this->options->get( 'list' ) );
-
 		// TODO: add `mc4wp_merge_vars` and `mc4wp_lists` filter here?
-
 		$result = $api->subscribe( $mailchimp_list_id, $email, $merge_vars, $email_type, $this->options->get( 'double_optin' ), $this->options->get( 'update_existing' ), true, $this->options->get( 'send_welcome' ) );
 
 		/*
@@ -156,7 +168,6 @@ class Bar {
 		// return true if success..
 		if( $result ) {
 
-
 			/**
 			 * Fires for every successful sign-up using Top Bar.
 			 *
@@ -167,8 +178,14 @@ class Bar {
 			do_action( 'mctb_subscribed', $mailchimp_list_id, $email, $merge_vars );
 
 			// track sign-up attempt
-			$this->tracker->track( $mailchimp_list_id );
-			$this->tracker->save();
+			$tracker = new Tracker( 365 * DAY_IN_SECONDS );
+			$tracker->track( $mailchimp_list_id );
+			$tracker->save();
+
+			// log sign-up attempt
+			if( $log ) {
+				$log->info( sprintf( 'Top Bar > Successfully subscribed %s', $email ) );
+			}
 
 			// should we redirect
 			if( '' !== $this->options->get( 'redirect' ) ) {
@@ -179,8 +196,20 @@ class Bar {
 			return true;
 		}
 
-		// failed
-		$this->error_type = ( $api->get_error_code() === 214 ) ? 'already_subscribed' : 'error';
+		// An API error occured... Oh noes!
+		if( $api->get_error_code() === 214 ) {
+			$this->error_type = 'already_subscribed';
+
+			if( $log ) {
+				$log->warning( sprintf( 'Top Bar > %s is already subscribed to the selected list(s)', $email ) );
+			}
+		} else {
+			$this->error_type = 'error';
+
+			if( $log ) {
+				$log->error( sprintf( 'Top Bar > MailChimp API error: %s', $api->get_error_message() ) );
+			}
+		}
 
 		return false;
 	}
@@ -230,8 +259,8 @@ class Bar {
 	 */
 	public function load_assets() {
 		$min = ( defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ) ? '' : '.min';
-		wp_enqueue_style( 'mailchimp-top-bar', $this->asset_url( "/css/bar{$min}.css" ), array(), Plugin::VERSION );
-		wp_enqueue_script( 'mailchimp-top-bar', $this->asset_url( "/js/bar{$min}.js" ), array(), Plugin::VERSION, true );
+		wp_enqueue_style( 'mailchimp-top-bar', $this->asset_url( "/css/bar{$min}.css" ), array(), MAILCHIMP_TOP_BAR_VERSION );
+		wp_enqueue_script( 'mailchimp-top-bar', $this->asset_url( "/js/bar{$min}.js" ), array(), MAILCHIMP_TOP_BAR_VERSION, true );
 
 		$bottom = ( $this->options->get( 'position' ) === 'bottom' );
 
@@ -327,7 +356,7 @@ class Bar {
 
 		?>
 		<div id="mailchimp-top-bar" class="<?php echo $this->get_css_class(); ?>">
-			<!-- MailChimp Top Bar v<?php echo Plugin::VERSION; ?> - https://wordpress.org/plugins/mailchimp-top-bar/ -->
+			<!-- MailChimp Top Bar v<?php echo MAILCHIMP_TOP_BAR_VERSION; ?> - https://wordpress.org/plugins/mailchimp-top-bar/ -->
 			<div class="mctb-bar" style="display: none">
 				<?php echo $this->get_response_message(); ?>
 				<form method="post" <?php if( is_string( $form_action ) ) { printf( 'action="%s"', esc_attr( $form_action ) ); } ?>>
@@ -376,7 +405,23 @@ class Bar {
 	 * @return string
 	 */
 	protected function asset_url( $url ) {
-		return plugins_url( '/assets' . $url, Plugin::FILE );
+		return plugins_url( '/assets' . $url, MAILCHIMP_TOP_BAR_FILE );
+	}
+
+	/**
+	 * Returns the debug logger or null, if MailChimp for WordPress 3.1 is not installed.
+	 *
+	 * @return MC4WP_Debug_Log|null
+	 */
+	protected function get_log() {
+
+		try {
+			$log = mc4wp('log');
+		} catch( Exception $e ) {
+			return null;
+		}
+
+		return $log;
 	}
 
 }

@@ -3,7 +3,7 @@
 Plugin Name: MailChimp for WordPress - Top Bar
 Plugin URI: https://mc4wp.com/#utm_source=wp-plugin&utm_medium=mailchimp-top-bar&utm_campaign=plugins-page
 Description: Adds an opt-in bar to the top of your site.
-Version: 1.2.6
+Version: 1.2.7
 Author: ibericode
 Author URI: https://ibericode.com/
 Text Domain: mailchimp-top-bar
@@ -43,7 +43,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @access private
  */
 function __load_mailchimp_top_bar() {
-	global $mailchimp_top_bar;
 
 	// load autoloader
 	require __DIR__ . '/vendor/autoload.php';
@@ -56,26 +55,10 @@ function __load_mailchimp_top_bar() {
 
 	define( 'MAILCHIMP_TOP_BAR_FILE', __FILE__ );
 	define( 'MAILCHIMP_TOP_BAR_DIR', __DIR__ );
-	define( 'MAILCHIMP_TOP_BAR_VERSION', '1.2.6' );
+	define( 'MAILCHIMP_TOP_BAR_VERSION', '1.2.7' );
 
 	// create instance
-	$classname = 'MailChimp\\TopBar\\Plugin';
-	$mailchimp_top_bar = $classname::instance();
-
-	if( ! is_admin() ) {
-		// frontend code
-		$bar_classname = 'MailChimp\\TopBar\\Bar';
-		$bar = new $bar_classname( $mailchimp_top_bar->options );
-		$bar->add_hooks();
-	} elseif( defined( 'DOING_AJAX' ) && DOING_AJAX ) {
-		// ajax code
-
-	} else {
-		// admin code
-		$admin_classname = 'MailChimp\\TopBar\\Admin\\Manager';
-		$admin = new $admin_classname( $mailchimp_top_bar->options );
-		$admin->add_hooks();
-	}
+	require_once __DIR__ . '/bootstrap.php';
 
 	return true;
 }
