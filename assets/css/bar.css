@@ -46,7 +46,8 @@
 }
 #mailchimp-top-bar .mctb-email {
   width: 100%;
-  max-width: 240px;
+  /* this is important because otherwise the field will stack horizontally */
+  max-width: 240px !important;
 }
 #mailchimp-top-bar .mctb-button {
   margin-left: 0;
@@ -122,13 +123,20 @@
   font-size: 24px;
 }
 @media (max-width: 580px) {
-  #mailchimp-top-bar input, #mailchimp-top-bar label {
+  #mailchimp-top-bar input,
+  #mailchimp-top-bar label,
+  #mailchimp-top-bar .mctb-email,
+  #mailchimp-top-bar .mctb-label {
     width: 100%;
     max-width: 100% !important;
   }
   #mailchimp-top-bar .mctb-email {
     margin: 6px 0 !important;
   }
+}
+
+.admin-bar .mctb-position-top {
+  top: 32px;
 }
 
 .mctb {
@@ -138,13 +146,20 @@
   right: 0;
   width: 100%;
   margin: 0;
-  z-index: 999999;
   background: transparent;
   text-align: center;
 }
 
+.mctb-bar,
+.mctb-close {
+  z-index: 999999;
+}
+
 .mctb-bar {
   width: 100%;
+  -webkit-box-sizing: border-box;
+  -moz-box-sizing: border-box;
+  box-sizing: border-box !important;
 }
 
 .mctb-sticky {

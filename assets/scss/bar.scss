@@ -33,6 +33,7 @@ $mobile_max: 580px;
 
 #mailchimp-top-bar {
 
+
 	// Reset Form elements, many themes apply basic styling
 	form,
 	input,
@@ -83,7 +84,9 @@ $mobile_max: 580px;
 
 	.mctb-email {
 		width: 100%;
-		max-width: 240px;
+
+		/* this is important because otherwise the field will stack horizontally */
+		max-width: 240px !important;
 	}
 
 	.mctb-button {
@@ -115,7 +118,10 @@ $mobile_max: 580px;
 	}
 
 	@media( max-width: $mobile_max ) {
-		input, label {
+		input,
+		label,
+		.mctb-email,
+		.mctb-label {
 			width: 100%;
 			max-width: 100% !important;
 		}
@@ -126,19 +132,30 @@ $mobile_max: 580px;
 	}
 }
 
+.admin-bar .mctb-position-top {
+	top: 32px;
+}
+
 .mctb {
 	position: absolute;
 	top: 0;
 	left: 0; right: 0;
 	width: 100%;
 	margin: 0;
-	z-index: 999999;
 	background: transparent;
 	text-align: center;
 }
 
+.mctb-bar,
+.mctb-close {
+	z-index: 999999;
+}
+
 .mctb-bar {
 	width: 100%;
+	-webkit-box-sizing: border-box;
+	-moz-box-sizing: border-box;
+	box-sizing: border-box !important;
 }
 
 .mctb-sticky {
