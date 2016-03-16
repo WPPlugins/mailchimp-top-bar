@@ -148,11 +148,7 @@
   margin: 0;
   background: transparent;
   text-align: center;
-}
-
-.mctb-bar,
-.mctb-close {
-  z-index: 999999;
+  z-index: 100000;
 }
 
 .mctb-bar {
@@ -194,8 +190,8 @@
   float: right;
   margin-right: 12px;
   cursor: pointer;
-  z-index: 200;
   clear: both;
+  z-index: 10;
 }
 
 .mctb-icon-inside-bar.mctb-position-bottom .mctb-bar {
