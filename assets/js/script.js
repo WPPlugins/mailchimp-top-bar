@@ -1,4 +1,4 @@
-(function e(t,n,r){function s(o,u){if(!n[o]){if(!t[o]){var a=typeof require=="function"&&require;if(!u&&a)return a(o,!0);if(i)return i(o,!0);var f=new Error("Cannot find module '"+o+"'");throw f.code="MODULE_NOT_FOUND",f}var l=n[o]={exports:{}};t[o][0].call(l.exports,function(e){var n=t[o][1][e];return s(n?n:e)},l,l.exports,e,t,n,r)}return n[o].exports}var i=typeof require=="function"&&require;for(var o=0;o<r.length;o++)s(r[o]);return s})({1:[function(require,module,exports){
+(function () { var require = undefined; var module = undefined; var exports = undefined; var define = undefined;(function e(t,n,r){function s(o,u){if(!n[o]){if(!t[o]){var a=typeof require=="function"&&require;if(!u&&a)return a(o,!0);if(i)return i(o,!0);var f=new Error("Cannot find module '"+o+"'");throw f.code="MODULE_NOT_FOUND",f}var l=n[o]={exports:{}};t[o][0].call(l.exports,function(e){var n=t[o][1][e];return s(n?n:e)},l,l.exports,e,t,n,r)}return n[o].exports}var i=typeof require=="function"&&require;for(var o=0;o<r.length;o++)s(r[o]);return s})({1:[function(require,module,exports){
 var duration = 320;
 
 function css(element, styles) {
@@ -157,7 +157,6 @@ module.exports = {
 },{}],2:[function(require,module,exports){
 'use strict';
 
-var body = document.body;
 var cookies = require('./cookies.js');
 var animator = require('./animator.js');
 
@@ -191,10 +190,10 @@ function Bar( wrapperEl, config ) {
         // save original bodyPadding
         if( isBottomBar ) {
             wrapperEl.insertBefore( iconEl, barEl );
-            originalBodyPadding = ( parseInt( body.style.paddingBottom )  || 0 );
+            originalBodyPadding = ( parseInt( document.body.style.paddingBottom )  || 0 );
         } else {
             wrapperEl.insertBefore( iconEl, barEl.nextElementSibling );
-            originalBodyPadding = ( parseInt( body.style.paddingTop )  || 0 );
+            originalBodyPadding = ( parseInt( document.body.style.paddingTop )  || 0 );
         }
 
         // get real bar height (if it were shown)
@@ -259,7 +258,7 @@ function Bar( wrapperEl, config ) {
         } else {
             // Add bar height to <body> padding
             barEl.style.display = 'block';
-            body.style[isBottomBar ? 'paddingBottom' : 'paddingTop'] = bodyPadding;
+            document.body.style[isBottomBar ? 'paddingBottom' : 'paddingTop'] = bodyPadding;
         }
 
         iconEl.innerHTML = config.icons.hide;
@@ -318,6 +317,10 @@ function Bar( wrapperEl, config ) {
      * @returns {boolean}
      */
     function toggle() {
+        if(animator.animated(barEl)) {
+            return false;
+        }
+
         return visible ? hide(true) : show(true);
     }
 
@@ -415,3 +418,4 @@ function ready(fn) {
 
 
 },{"./bar.js":2}]},{},[4]);
+; })();
