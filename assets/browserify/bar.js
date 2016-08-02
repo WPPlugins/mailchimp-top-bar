@@ -20,6 +20,8 @@ function Bar( wrapperEl, config ) {
 
     function init() {
 
+
+
         // remove "no_js" field
         var noJsField = barEl.querySelector('input[name="_mctb_no_js"]');
         noJsField.parentElement.removeChild(noJsField);
@@ -50,7 +52,7 @@ function Bar( wrapperEl, config ) {
             responseEl.style.lineHeight = barHeight + "px";
         }
 
-        // Configure icon
+        // configure icon
         iconEl.setAttribute('class', 'mctb-close');
         iconEl.innerHTML = config.icons.show;
         iconEl.addEventListener('click', toggle);
@@ -89,7 +91,7 @@ function Bar( wrapperEl, config ) {
         if( visible ) {
             return false;
         }
-
+        
         if( manual ) {
             cookies.erase( 'mctb_bar_hidden' );
             animator.toggle(barEl, "slide");
@@ -97,7 +99,7 @@ function Bar( wrapperEl, config ) {
             // animate body padding
             var styles = {};
             styles[isBottomBar ? 'paddingBottom' : 'paddingTop'] = bodyPadding;
-            animator.animate(body, styles);
+            animator.animate(document.body, styles);
         } else {
             // Add bar height to <body> padding
             barEl.style.display = 'block';
@@ -127,7 +129,7 @@ function Bar( wrapperEl, config ) {
             // animate body padding
             var styles = {};
             styles[isBottomBar ? 'paddingBottom' : 'paddingTop'] = originalBodyPadding;
-            animator.animate(body, styles);
+            animator.animate(document.body, styles);
         } else {
             barEl.style.display = 'none';
             document.body.style[isBottomBar ? 'paddingBottom' : 'paddingTop'] = originalBodyPadding + "px";
@@ -149,7 +151,7 @@ function Bar( wrapperEl, config ) {
 
             // auto-dismiss bar if we're good!
             if( config.is_submitted && config.is_success ) {
-                window.setTimeout( function() { hide( true );}, 1000 );
+                window.setTimeout( function() { hide(true); }, 1000 );
             }
         }
     }
@@ -177,7 +179,6 @@ function Bar( wrapperEl, config ) {
         show: show,
         hide: hide
     }
-
 }
 
 module.exports = Bar;
