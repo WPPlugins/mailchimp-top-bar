@@ -2,11 +2,11 @@
 Contributors: Ibericode, DvanKooten, hchouhan, lapzor
 Donate link: https://mc4wp.com/#utm_source=wp-plugin-repo&utm_medium=mailchimp-top-bar&utm_campaign=donate-link
 Tags: mailchimp, form, newsletter, mc4wp, email, opt-in, subscribe, call to action
-Requires at least: 3.8
-Tested up to: 4.6.1
-Stable tag: 1.2.15
+Requires at least: 4.1
+Tested up to: 4.8.1
+Stable tag: 1.2.16
 License: GPLv2 or later
-License URI: http://www.gnu.org/licenses/gpl-2.0.html
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 Adds a MailChimp opt-in form in a top bar to your WordPress site.
 
@@ -87,9 +87,12 @@ add_action( 'mctb_before_submit_button', function() {
     echo '<input type="text" name="NAME" placeholder="Your name" />';
 });
 
-add_filter( 'mctb_merge_vars', function( $vars ) {
-    $vars['NAME'] = ( isset( $_POST['NAME'] ) ) ? sanitize_text_field( $_POST['NAME'] ) : '';
-    return $vars;
+add_filter( 'mctb_subscriber_data', function( $subscriber ) {
+    if( ! empty( $_POST['NAME'] ) ) {
+        $subscriber->merge_fields['NAME'] = sanitize_text_field( $_POST['NAME'] );
+    }
+
+    return $subscriber;
 });
 `
 
@@ -120,6 +123,11 @@ Please open a topic on the [WordPress.org plugin support forums](https://wordpre
 2. The settings page of the MailChimp Top Bar plugin.
 
 == Changelog ==
+
+
+#### 1.2.16 - January 19, 2017
+
+Various minor code improvements.
 
 
 #### 1.2.15 - September 8, 2016
