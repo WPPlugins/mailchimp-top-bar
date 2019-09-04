@@ -3,7 +3,7 @@
 Plugin Name: MailChimp for WordPress - Top Bar
 Plugin URI: https://mc4wp.com/#utm_source=wp-plugin&utm_medium=mailchimp-top-bar&utm_campaign=plugins-page
 Description: Adds an opt-in bar to the top of your site.
-Version: 1.3.2
+Version: 1.4.0
 Author: ibericode
 Author URI: https://ibericode.com/
 Text Domain: mailchimp-top-bar
@@ -12,7 +12,7 @@ License: GPL v3
 Requires PHP: 5.3
 
 MailChimp Top Bar
-Copyright (C) 2015-2018, Danny van Kooten, hi@dannyvankooten.com
+Copyright (C) 2015-2019, Danny van Kooten, hi@dannyvankooten.com
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
@@ -44,21 +44,18 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @access private
  */
 function _load_mailchimp_top_bar() {
-
 	// check deps
 	$ready = include __DIR__ . '/dependencies.php';
 	if( ! $ready ) {
-		return false;
+		return;
 	}
 
 	define( 'MAILCHIMP_TOP_BAR_FILE', __FILE__ );
 	define( 'MAILCHIMP_TOP_BAR_DIR', __DIR__ );
-	define( 'MAILCHIMP_TOP_BAR_VERSION', '1.3.2' );
+	define('MAILCHIMP_TOP_BAR_VERSION', '1.4.0');
 
 	// create instance
 	require_once __DIR__ . '/bootstrap.php';
-
-	return true;
 }
 
 if( version_compare( PHP_VERSION, '5.3', '<' ) ) {
