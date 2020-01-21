@@ -1,6 +1,12 @@
 Changelog
 ==========
 
+#### 1.5.1 - Jan 21, 2020
+
+- Fade response element using CSS animations for better performance.
+- Various minor performance improvements.
+
+
 #### 1.5.0 - Oct 7, 2019
 
 Compatibility with [Mailchimp for WordPress](https://wordpress.org/plugins/mailchimp-for-wp/) version 4.6.
@@ -138,7 +144,7 @@ Top Bar was invisible on some themes because of `z-index` being too low.
 
 **Additions**
 
-- Add support for new [debug log](https://mc4wp.com/kb/how-to-enable-log-debugging/) in Mailchimp for WordPress 3.1
+- Add support for new [debug log](https://www.mc4wp.com/kb/how-to-enable-log-debugging/) in Mailchimp for WordPress 3.1
 
 
 #### 1.2.6 - January 4, 2016
@@ -167,7 +173,7 @@ The plugin now requires [Mailchimp for WordPress](https://wordpress.org/plugins/
 
 #### 1.2.4 - November 22, 2015
 
-- Compatibility for [the upcoming Mailchimp for WordPress 3.0 release](https://mc4wp.com/blog/breaking-backwards-compatibility-in-version-3-0/) tomorrow.
+- Compatibility for [the upcoming Mailchimp for WordPress 3.0 release](https://www.mc4wp.com/blog/breaking-backwards-compatibility-in-version-3-0/) tomorrow.
 - Added `mctb_subscribed` filter.
 
 #### 1.2.3 - November 13, 2015
@@ -250,7 +256,7 @@ The plugin now requires [Mailchimp for WordPress](https://wordpress.org/plugins/
 
 **Fixes**
 
-- Compatibility with [Mailchimp for WordPress Lite v2.3](https://wordpress.org/plugins/mailchimp-for-wp/) and [Mailchimp for WordPress Pro v2.7](https://mc4wp.com/).
+- Compatibility with [Mailchimp for WordPress Lite v2.3](https://wordpress.org/plugins/mailchimp-for-wp/) and [Mailchimp for WordPress Pro v2.7](https://www.mc4wp.com/).
 
 #### 1.0.7 - April 15, 2015
 
@@ -319,7 +325,7 @@ The plugin now requires [Mailchimp for WordPress](https://wordpress.org/plugins/
 
 **Additions**
 
-- Top Bar sign-ups are now shown in the log for [Mailchimp for WordPress Pro](https://mc4wp.com/).
+- Top Bar sign-ups are now shown in the log for [Mailchimp for WordPress Pro](https://www.mc4wp.com/).
 
 #### 1.0.1 - February 4, 2015
 
