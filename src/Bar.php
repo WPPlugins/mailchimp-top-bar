@@ -91,6 +91,10 @@ class Bar {
             $show_bar = !is_page($disable_on_pages);
 		}
 
+		if ($options['disable_after_use'] && isset($_COOKIE['mctb_bar_hidden']) && $_COOKIE['mctb_bar_hidden'] === 'used') {
+		    $show_bar = false;
+        }
+
 		/**
 		 * @deprecated 1.1
 		 * @use `mctb_show_bar`
@@ -352,11 +356,6 @@ class Bar {
 		$data = apply_filters( 'mctb_bar_config', $data );
 
 		wp_localize_script( 'mailchimp-top-bar', 'mctb', $data );
-
-		// enqueue placeholders.js from Mailchimp for WordPress core plugin
-		if( isset( $GLOBALS['is_IE'] ) && $GLOBALS['is_IE'] ) {
-			wp_enqueue_script( 'mc4wp-placeholders' );
-		}
 	}
 
 	/**
