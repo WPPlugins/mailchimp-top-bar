@@ -165,7 +165,8 @@
   margin-right: 12px;
   cursor: pointer;
   clear: both;
-  z-index: 10; }
+  z-index: 10;
+  line-height: initial; }
 
 .mctb-icon-inside-bar.mctb-position-bottom .mctb-bar {
   position: absolute;

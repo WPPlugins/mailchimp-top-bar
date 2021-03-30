@@ -4,11 +4,16 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit0b198d9b8a51d89acc03e6901171fe8d
+class ComposerStaticInitd198772f17b3cca8fbf7357b1d983633
 {
+    public static $classMap = array (
+        'Composer\\InstalledVersions' => __DIR__ . '/..' . '/composer/InstalledVersions.php',
+    );
+
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
+            $loader->classMap = ComposerStaticInitd198772f17b3cca8fbf7357b1d983633::$classMap;
 
         }, null, ClassLoader::class);
     }
