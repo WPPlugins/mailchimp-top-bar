@@ -6,7 +6,7 @@
     'aliases' => 
     array (
     ),
-    'reference' => '9437ad7501aba1aacabe152d6464f1576b877561',
+    'reference' => '43cf88cd5cddb247b886c5bce66736a08b126d92',
     'name' => 'dannyvankooten/wp-mailchimp-top-bar',
   ),
   'versions' => 
@@ -18,7 +18,7 @@
       'aliases' => 
       array (
       ),
-      'reference' => '9437ad7501aba1aacabe152d6464f1576b877561',
+      'reference' => '43cf88cd5cddb247b886c5bce66736a08b126d92',
     ),
   ),
 );

@@ -3,7 +3,7 @@
 
 var $ = window.jQuery;
 var $context = $(document.getElementById('mc4wp-admin'));
-var $selectList = $(document.getElementById('select-mailchimp-list'));
+var elSelectList = document.getElementById('select-mailchimp-list');
 var msgRequiresFields = document.getElementById('message-list-requires-fields');
 var ajaxurl = window.ajaxurl;
 /*
@@ -11,9 +11,8 @@ var ajaxurl = window.ajaxurl;
  */
 
 function maybeShowRequiredFieldsNotice() {
-  // hide message
   msgRequiresFields.style.display = 'none';
-  var listId = $selectList.val();
+  var listId = elSelectList.value;
   $.get(ajaxurl + '?action=mc4wp_get_list_details&ids=' + listId).then(function (lists) {
     // iterate over selected lists
     for (var i = 0; i < lists.length; i++) {
@@ -34,7 +33,7 @@ function maybeShowRequiredFieldsNotice() {
 
 $context.find('.mc4wp-color').wpColorPicker(); // if a list changes, check which fields are required
 
-$selectList.change(maybeShowRequiredFieldsNotice); // check right away
+elSelectList.addEventListener('change', maybeShowRequiredFieldsNotice); // check right away
 
 maybeShowRequiredFieldsNotice();
 
