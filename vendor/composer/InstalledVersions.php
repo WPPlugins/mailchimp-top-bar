@@ -29,7 +29,7 @@ private static $installed = array (
     'aliases' => 
     array (
     ),
-    'reference' => '43cf88cd5cddb247b886c5bce66736a08b126d92',
+    'reference' => '48b0cf923f06c81d06d41f0ec6323358aefe0d02',
     'name' => 'dannyvankooten/wp-mailchimp-top-bar',
   ),
   'versions' => 
@@ -41,7 +41,7 @@ private static $installed = array (
       'aliases' => 
       array (
       ),
-      'reference' => '43cf88cd5cddb247b886c5bce66736a08b126d92',
+      'reference' => '48b0cf923f06c81d06d41f0ec6323358aefe0d02',
     ),
   ),
 );
