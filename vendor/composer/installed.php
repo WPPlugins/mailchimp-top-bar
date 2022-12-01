@@ -1,24 +1,23 @@
-<?php return array (
-  'root' => 
-  array (
-    'pretty_version' => 'dev-master',
-    'version' => 'dev-master',
-    'aliases' => 
-    array (
+<?php return array(
+    'root' => array(
+        'pretty_version' => 'dev-master',
+        'version' => 'dev-master',
+        'type' => 'wordpress-plugin',
+        'install_path' => __DIR__ . '/../../',
+        'aliases' => array(),
+        'reference' => 'fc35f4c6aaf96b50ebcdab708dc6b5f702eb4cb5',
+        'name' => 'dannyvankooten/wp-mailchimp-top-bar',
+        'dev' => false,
     ),
-    'reference' => '48b0cf923f06c81d06d41f0ec6323358aefe0d02',
-    'name' => 'dannyvankooten/wp-mailchimp-top-bar',
-  ),
-  'versions' => 
-  array (
-    'dannyvankooten/wp-mailchimp-top-bar' => 
-    array (
-      'pretty_version' => 'dev-master',
-      'version' => 'dev-master',
-      'aliases' => 
-      array (
-      ),
-      'reference' => '48b0cf923f06c81d06d41f0ec6323358aefe0d02',
+    'versions' => array(
+        'dannyvankooten/wp-mailchimp-top-bar' => array(
+            'pretty_version' => 'dev-master',
+            'version' => 'dev-master',
+            'type' => 'wordpress-plugin',
+            'install_path' => __DIR__ . '/../../',
+            'aliases' => array(),
+            'reference' => 'fc35f4c6aaf96b50ebcdab708dc6b5f702eb4cb5',
+            'dev_requirement' => false,
+        ),
     ),
-  ),
 );
