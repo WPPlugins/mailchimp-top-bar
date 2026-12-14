@@ -47,9 +47,6 @@ class Bar
      */
     private $submitted = false;
 
-    /**
-     *
-     */
     public function init()
     {
         if (!$this->should_show_bar()) {
@@ -77,7 +74,7 @@ class Bar
         if (!empty($options["disable_on_pages"])) {
             $disable_on_pages = \explode(",", $options["disable_on_pages"]);
             $disable_on_pages = \array_map("trim", $disable_on_pages);
-            $show_bar = !is_page($disable_on_pages);
+            $show_bar         = !is_page($disable_on_pages);
         }
 
         if (
@@ -90,9 +87,8 @@ class Bar
 
         /**
          * @deprecated 1.1
-         * @use `mctb_show_bar`
          */
-        $show_bar = apply_filters("mctp_show_bar", $show_bar);
+        $show_bar = apply_filters_deprecated("mctp_show_bar", [$show_bar], '1.1', 'mctb_show_bar');
 
         /**
          * @filter `mctb_show_bar`
@@ -108,25 +104,26 @@ class Bar
      */
     public function listen(): void
     {
-        if (!isset($_POST["_mctb"]) || $_POST["_mctb"] != 1) {
+        // phpcs:ignore WordPress.Security.NonceVerification -- Subscribe form is for logged-out visitors. Explicitly not using a nonce.
+        $form_data = $_POST;
+        if (!isset($form_data["_mctb"]) || $form_data["_mctb"] !== '1') {
             return;
         }
 
-        $options = mctb_get_options();
-        $this->success = $this->process();
+        $options       = mctb_get_options();
+        $this->success = $this->process($form_data);
 
         if (
             !empty($_SERVER["HTTP_X_REQUESTED_WITH"]) &&
             $_SERVER["HTTP_X_REQUESTED_WITH"] === "XMLHttpRequest"
         ) {
             $data = [
-                "message" => $this->get_response_message(),
-                "success" => $this->success,
+                "message"      => $this->get_response_message(),
+                "success"      => $this->success,
                 "redirect_url" => $this->success ? $options["redirect"] : "",
             ];
 
             wp_send_json($data);
-            exit();
         }
 
         if ($this->success) {
@@ -134,22 +131,22 @@ class Bar
             $redirect_url = $options["redirect"];
             if (!empty($redirect_url)) {
                 wp_redirect($redirect_url);
-                exit();
+                exit;
             }
         }
     }
 
-    private function process(): bool
+    private function process(array $form_data): bool
     {
-        $options = mctb_get_options();
+        $options         = mctb_get_options();
         $this->submitted = true;
-        $log = $this->get_log();
+        $log             = $this->get_log();
 
-        /** @var MC4WP_MailChimp_Subscriber $subscriber_data */
+        /** @var ?MC4WP_MailChimp_Subscriber $subscriber */
         $subscriber = null;
-        $result = false;
+        $result     = false;
 
-        if (!$this->validate()) {
+        if (!$this->validate($form_data)) {
             if ($log) {
                 $log->info(
                     sprintf(
@@ -167,10 +164,7 @@ class Bar
          *
          * @param string $list_id
          */
-        $mailchimp_list_id = apply_filters(
-            "mctb_mailchimp_list",
-            $options["list"],
-        );
+        $mailchimp_list_id = apply_filters("mctb_mailchimp_list", $options["list"]);
 
         // check if a Mailchimp list was given
         if (empty($mailchimp_list_id)) {
@@ -183,8 +177,9 @@ class Bar
             return false;
         }
 
-        $email_address = sanitize_text_field($_POST["email"]);
-        $data = [
+        // phpcs:ignore WordPress.Security.NonceVerification
+        $email_address = sanitize_text_field(wp_unslash($form_data["email"] ?? ''));
+        $data          = [
             "EMAIL" => $email_address,
         ];
 
@@ -196,7 +191,7 @@ class Bar
         $data = apply_filters("mctb_data", $data);
 
         /** @ignore */
-        $data = apply_filters("mctb_merge_vars", $data);
+        $data       = apply_filters("mctb_merge_vars", $data);
         $email_type = apply_filters("mctb_email_type", "html");
 
         $replace_interests = true;
@@ -207,19 +202,19 @@ class Bar
          * @param bool $replace_interests
          */
         $replace_interests = apply_filters("mctb_replace_interests", $replace_interests);
-        $mailchimp = new MC4WP_MailChimp();
+        $mailchimp         = new MC4WP_MailChimp();
 
         $mapper = new MC4WP_List_Data_Mapper($data, [$mailchimp_list_id]);
-        $map = $mapper->map();
+        $map    = $mapper->map();
 
         foreach ($map as $list_id => $subscriber) {
             $subscriber->email_type = $email_type;
-            $subscriber->status = $options["double_optin"]
+            $subscriber->status     = $options["double_optin"]
                 ? "pending"
                 : "subscribed";
-            $subscriber->ip_signup = mc4wp_get_request_ip_address();
+            $subscriber->ip_signup  = mc4wp_get_request_ip_address();
 
-            /** @ignore (documented elsewhere) */
+            /** @ignore */
             $subscriber = apply_filters("mc4wp_subscriber_data", $subscriber);
 
             /**
@@ -269,7 +264,7 @@ class Bar
         }
 
         // An API error occured... Oh noes!
-        if ($mailchimp->get_error_code() === 214) {
+        if ((int) $mailchimp->get_error_code() === 214) {
             $this->error_type = "already_subscribed";
 
             if ($log) {
@@ -298,46 +293,47 @@ class Bar
 
     /**
      * Validate the form submission
+     * @param array $form_data
+     *
      * @return boolean
      */
-    private function validate()
+    private function validate(array $form_data)
     {
         // make sure `email_confirm` field is given but not filled (honeypot)
-        if (!isset($_POST["email_confirm"]) || "" !== $_POST["email_confirm"]) {
+        if (!isset($form_data["email_confirm"]) || "" !== $form_data["email_confirm"]) {
             $this->error_type = "spam";
             return false;
         }
 
         // make sure `_mctb_timestamp` is at least 1 seconds ago
         if (
-            empty($_POST["_mctb_timestamp"]) ||
-            time() < intval($_POST["_mctb_timestamp"]) + 1
+            empty($form_data["_mctb_timestamp"]) ||
+            time() < ((int) $form_data["_mctb_timestamp"]) + 1
         ) {
             $this->error_type = "spam";
             return false;
         }
 
         // don't work for users without JavaScript (since bar is hidden anyway, must be a bot)
-        if (isset($_POST["_mctb_no_js"])) {
+        if (isset($form_data["_mctb_no_js"])) {
             $this->error_type = "spam";
             return false;
         }
 
-        // simple user agent check
-        $user_agent = isset($_SERVER["HTTP_USER_AGENT"])
-            ? $_SERVER["HTTP_USER_AGENT"]
-            : "";
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+        $user_agent = wp_unslash((string) ($_SERVER["HTTP_USER_AGENT"] ?? ''));
         if (strlen($user_agent) < 2) {
             $this->error_type = "spam";
             return false;
         }
 
         // check if email is given and valid
-        if (
-            empty($_POST["email"]) ||
-            !is_string($_POST["email"]) ||
-            !is_email($_POST["email"])
-        ) {
+        $email_address  = $form_data["email"] ?? "";
+        $is_valid_email = function_exists("mc4wp_is_email")
+            ? mc4wp_is_email($email_address)
+            : is_string($email_address) && is_email($email_address);
+
+        if (!$is_valid_email) {
             $this->error_type = "invalid_email";
             return false;
         }
@@ -357,14 +353,14 @@ class Bar
 
         $data = [
             "cookieLength" => $options["cookie_length"],
-            "icons" => [
+            "icons"        => [
                 "hide" => $bottom ? "&#x25BC;" : "&#x25B2;",
                 "show" => $bottom ? "&#x25B2;" : "&#x25BC;",
             ],
-            "position" => $options["position"],
-            "state" => [
+            "position"     => $options["position"],
+            "state"        => [
                 "submitted" => $this->submitted,
-                "success" => $this->success,
+                "success"   => $this->success,
             ],
         ];
 
@@ -408,10 +404,10 @@ class Bar
      */
     public function output_css()
     {
-        $options = mctb_get_options();
-        $bar_color = sanitize_hex_color($options["color_bar"]);
-        $button_color = sanitize_hex_color($options["color_button"]);
-        $text_color = sanitize_hex_color($options["color_text"]);
+        $options           = mctb_get_options();
+        $bar_color         = sanitize_hex_color($options["color_bar"]);
+        $button_color      = sanitize_hex_color($options["color_button"]);
+        $text_color        = sanitize_hex_color($options["color_text"]);
         $button_text_color = sanitize_hex_color($options["color_button_text"]);
 
         echo "<style>";
@@ -442,33 +438,35 @@ class Bar
      */
     public function output_html()
     {
-        $hide = isset($_COOKIE["mctb_bar_hidden"]);
+        $hide        = isset($_COOKIE["mctb_bar_hidden"]);
         $form_action = apply_filters("mctb_form_action", null);
-        $options = mctb_get_options();
+        $options     = mctb_get_options();
         ?>
-         <!-- Mailchimp Top Bar v<?php echo esc_html(MAILCHIMP_TOP_BAR_VERSION); ?> - https://wordpress.org/plugins/mailchimp-top-bar/ -->
-         <div id="mailchimp-top-bar" class="<?php echo esc_attr($this->get_css_class()); ?>">
-             <div class="mctb-bar" style="<?php echo esc_attr($hide ? "display: none;" : ""); ?>">
-            <form method="post" <?php if (is_string($form_action)) {
-                echo "action=\"", esc_attr($form_action), "\"";
-                                } ?>>
+        <!-- Mailchimp Top Bar v<?php echo esc_html(MAILCHIMP_TOP_BAR_VERSION); ?> - https://wordpress.org/plugins/mailchimp-top-bar/ -->
+        <div id="mailchimp-top-bar" class="<?php echo esc_attr($this->get_css_class()); ?>">
+            <div class="mctb-bar" style="<?php echo esc_attr($hide ? "display: none;" : ""); ?>">
+                <?php if (is_string($form_action)) : ?>
+                <form method="post" action="<?php echo esc_attr($form_action); ?>"> 
+                <?php else : ?>
+                <form method="post">
+                <?php endif; ?>
                     <?php do_action("mctb_before_label"); ?>
-                  <label class="mctb-label" for="mailchimp-top-bar__email"><?php echo wp_kses_post($options["text_bar"]); ?></label>
+                    <label class="mctb-label" for="mailchimp-top-bar__email"><?php echo wp_kses_post($options["text_bar"]); ?></label>
                     <?php do_action("mctb_before_email_field"); ?>
                     <input type="email" name="email"
-                      placeholder="<?php echo esc_attr($options["text_email_placeholder"]); ?>"
-                           class="mctb-email" required id="mailchimp-top-bar__email">
+                        placeholder="<?php echo esc_attr($options["text_email_placeholder"]); ?>"
+                            class="mctb-email" required id="mailchimp-top-bar__email" autocomplete="email">
                     <input type="text" name="email_confirm" placeholder="Confirm your email" value="" autocomplete="off"
-                           tabindex="-1" class="mctb-email-confirm">
+                            tabindex="-1" class="mctb-email-confirm">
                     <?php do_action("mctb_before_submit_button"); ?>
-                  <input type="submit" value="<?php echo esc_attr($options["text_button"]); ?>"
-                           class="mctb-button">
+                    <input type="submit" value="<?php echo esc_attr($options["text_button"]); ?>"
+                            class="mctb-button">
                     <?php do_action("mctb_after_submit_button"); ?>
                     <input type="hidden" name="_mctb" value="1">
                     <input type="hidden" name="_mctb_no_js" value="1">
-                  <input type="hidden" name="_mctb_timestamp" value="<?php echo esc_attr((string) time()); ?>">
+                    <input type="hidden" name="_mctb_timestamp" value="<?php echo esc_attr((string) time()); ?>">
                 </form>
-              <?php echo wp_kses_post($this->get_response_message_html()); ?>
+                <?php echo wp_kses_post($this->get_response_message_html()); ?>
             </div>
         </div>
         <!-- / Mailchimp Top Bar -->
